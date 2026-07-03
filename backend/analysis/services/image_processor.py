@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-def analyze_lunar_image(input_path, output_path, region="unknown"):
+def analyze_lunar_image(input_path, output_path, heatmap_path=None, region="unknown"):
     try:
         import cv2
         import numpy as np
@@ -23,6 +23,7 @@ def analyze_lunar_image(input_path, output_path, region="unknown"):
 
     detected_regions = []
     overlay = image.copy()
+    heatmap_layer = np.zeros(gray.shape, dtype=np.uint8)
 
     for contour in contours:
         area = cv2.contourArea(contour)
@@ -39,6 +40,7 @@ def analyze_lunar_image(input_path, output_path, region="unknown"):
         color = (0, 0, 255) if score >= 0.7 else (0, 165, 255)
 
         cv2.circle(overlay, center, radius, color, -1)
+        cv2.circle(heatmap_layer, center, radius, int(score * 255), -1)
         cv2.circle(image, center, radius, color, 2)
         cv2.putText(
             image,
@@ -70,6 +72,9 @@ def analyze_lunar_image(input_path, output_path, region="unknown"):
 
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(output_path), image)
+
+    if heatmap_path:
+        _write_heatmap_image(original_image=image, heatmap_layer=heatmap_layer, output_path=heatmap_path)
 
     return {
         "confidence": confidence,
@@ -118,3 +123,14 @@ def _calculate_confidence(regions):
 
     scores = [region["score"] for region in regions[:8]]
     return round(sum(scores) / len(scores), 2)
+
+
+def _write_heatmap_image(original_image, heatmap_layer, output_path):
+    import cv2
+
+    heatmap_layer = cv2.GaussianBlur(heatmap_layer, (31, 31), 0)
+    colored_heatmap = cv2.applyColorMap(heatmap_layer, cv2.COLORMAP_JET)
+    blended = cv2.addWeighted(original_image, 0.62, colored_heatmap, 0.38, 0)
+
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(output_path), blended)

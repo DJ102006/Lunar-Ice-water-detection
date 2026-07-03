@@ -191,7 +191,7 @@ select {
 
 .image-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -244,6 +244,18 @@ select {
 
 .results-panel h2 {
   margin-bottom: 14px;
+}
+
+.analysis-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #d8f8ea;
+  background: rgba(142, 232, 193, 0.08);
+  font-size: 0.88rem;
 }
 
 .region-row {

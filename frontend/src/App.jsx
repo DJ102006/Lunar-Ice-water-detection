@@ -3,6 +3,7 @@ import axios from "axios";
 import {
   Activity,
   AlertCircle,
+  Database,
   Download,
   ImagePlus,
   Loader2,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 function App() {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -129,10 +130,22 @@ function App() {
             emptyText="Run analysis to see marked candidates"
             downloadUrl={result?.annotated_image_url}
           />
+          <ImagePanel
+            title="Ice probability heatmap"
+            imageUrl={result?.heatmap_image_url}
+            emptyText="Run analysis to see probability heatmap"
+            downloadUrl={result?.heatmap_image_url}
+          />
         </div>
 
         <aside className="panel results-panel">
           <h2>Candidate Regions</h2>
+          {result?.analysis_id && (
+            <div className="analysis-id">
+              <Database size={16} aria-hidden="true" />
+              <span>Stored analysis #{result.analysis_id}</span>
+            </div>
+          )}
           {!result?.detected_regions?.length && <p className="empty-copy">Detected regions will appear here.</p>}
 
           {result?.detected_regions?.map((regionItem, index) => (
